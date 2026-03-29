@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vantage Nexus Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05070f;
+  --bg2: #070b1a;
+  --accent: #4f9eff;
+  --accent2: #7ec8ff;
+  --gold: #c9a96e;
+  --gold2: #e8c98a;
+  --glass: rgba(255,255,255,0.033);
+  --glass-b: rgba(255,255,255,0.07);
+  --txt: #eef2ff;
+  --txt2: rgba(238,242,255,0.48);
+  --txt3: rgba(238,242,255,0.22);
+  --ease: cubic-bezier(0.16,1,0.3,1);
+  --ease2: cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;cursor:none}
+
+/* CURSOR */
+#cur{position:fixed;width:8px;height:8px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:width .25s var(--ease),height .25s var(--ease)}
+#cur-r{position:fixed;width:32px;height:32px;border:1px solid rgba(79,158,255,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s var(--ease),height .3s var(--ease),opacity .3s}
+.cl #cur{width:18px;height:18px}
+.cl #cur-r{width:52px;height:52px;border-color:rgba(79,158,255,.2)}
+
+/* SVG BG */
+#svg-bg{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.geo-ring{fill:none;stroke:rgba(79,158,255,0.055);stroke-width:.5;animation:rotateRing 45s linear infinite;transform-origin:center}
+.geo-ring.r2{stroke:rgba(79,158,255,0.035);animation-duration:65s;animation-direction:reverse}
+.geo-ring.r3{stroke:rgba(126,200,255,0.03);animation-duration:85s}
+.geo-line{stroke:rgba(79,158,255,0.04);stroke-width:.4;fill:none}
+.geo-line.p1{animation:lp 7s ease-in-out infinite}
+.geo-line.p2{animation:lp 11s ease-in-out infinite reverse}
+.geo-dot{fill:rgba(79,158,255,.22);animation:dp 4s ease-in-out infinite}
+.geo-dot.d2{animation-delay:1.5s;animation-duration:5.5s}
+.geo-dot.d3{animation-delay:3s;animation-duration:7s}
+.geo-hex{fill:none;stroke:rgba(79,158,255,.05);stroke-width:.4;animation:hp 9s ease-in-out infinite}
+.geo-hex.h2{animation-delay:2.5s;animation-duration:13s}
+.geo-hex.h3{stroke:rgba(201,169,110,.04);animation-delay:5s;animation-duration:11s}
+.wv-svg{stroke:rgba(79,158,255,.07);stroke-width:.6;fill:none}
+.wv-svg.g{stroke:rgba(201,169,110,.055)}
+.orb{animation:os 22s linear infinite;transform-origin:50% 50%}
+.orb.o2{animation-duration:33s;animation-direction:reverse}
+.ob-dot{fill:rgba(126,200,255,.4)}
+@keyframes rotateRing{to{transform:rotate(360deg)}}
+@keyframes lp{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes dp{0%,100%{opacity:.18}50%{opacity:.9}}
+@keyframes hp{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.75;transform:scale(1.04)}}
+@keyframes os{to{transform:rotate(360deg)}}
+
+/* SCANLINES */
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.01) 3px,rgba(0,0,0,.01) 4px)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:68px;padding:0 52px;display:flex;align-items:center;justify-content:space-between;background:rgba(5,7,15,.55);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);border-bottom:1px solid rgba(79,158,255,.07);transition:background .5s,border-color .5s}
+nav.sc{background:rgba(5,7,15,.88);border-color:rgba(79,158,255,.13)}
+.n-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--txt);position:relative}
+.n-logo span{color:var(--accent)}
+.n-logo::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:linear-gradient(to right,var(--accent),transparent);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.n-logo:hover::after{transform:scaleX(1)}
+.n-links{display:flex;gap:40px;list-style:none}
+.n-links a{text-decoration:none;font-size:.67rem;letter-spacing:.22em;text-transform:uppercase;color:var(--txt2);transition:color .3s,text-shadow .3s}
+.n-links a:hover{color:var(--txt);text-shadow:0 0 20px rgba(79,158,255,.5)}
+.n-cta{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;padding:9px 22px;background:transparent;border:1px solid rgba(79,158,255,.3);color:var(--accent);text-decoration:none;border-radius:2px;transition:all .4s var(--ease);position:relative;overflow:hidden}
+.n-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,158,255,.13),transparent);opacity:0;transition:opacity .4s}
+.n-cta:hover{box-shadow:0 0 36px rgba(79,158,255,.18),0 0 70px rgba(79,158,255,.07);border-color:rgba(79,158,255,.6)}
+.n-cta:hover::before{opacity:1}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding-top:68px;z-index:2;overflow:hidden}
+.hero-in{padding:0 52px;width:100%;max-width:1260px;margin:0 auto}
+.h-tag{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin-bottom:36px;display:flex;align-items:center;gap:14px;opacity:0;animation:su .9s var(--ease) .2s forwards}
+.h-tag::before{content:'';width:34px;height:1px;background:var(--accent);flex-shrink:0}
+.h1{font-family:'Cormorant Garamond',serif;font-size:clamp(4.5rem,9.5vw,10.5rem);font-weight:300;line-height:.9;letter-spacing:-.01em;margin-bottom:44px;opacity:0;animation:su 1s var(--ease) .4s forwards}
+.h1-p{display:block;color:var(--txt)}
+.h1-g{display:block;font-style:italic;background:linear-gradient(130deg,var(--txt) 0%,var(--accent2) 40%,var(--accent) 70%,#6ab4ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 60px rgba(79,158,255,.55)) drop-shadow(0 0 120px rgba(79,158,255,.25));animation:gp 4s ease-in-out infinite}
+@keyframes gp{0%,100%{filter:drop-shadow(0 0 40px rgba(79,158,255,.45)) drop-shadow(0 0 100px rgba(79,158,255,.2))}50%{filter:drop-shadow(0 0 80px rgba(79,158,255,.7)) drop-shadow(0 0 160px rgba(79,158,255,.35))}}
+.h-sub{font-size:.82rem;letter-spacing:.05em;line-height:1.9;color:var(--txt2);max-width:420px;margin-bottom:56px;opacity:0;animation:su .9s var(--ease) .6s forwards}
+.h-btns{display:flex;gap:20px;align-items:center;opacity:0;animation:su .9s var(--ease) .8s forwards}
+.btn-p{padding:15px 38px;border:1px solid rgba(79,158,255,.4);background:linear-gradient(135deg,rgba(79,158,255,.12),rgba(79,158,255,.04));color:var(--accent);text-decoration:none;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;border-radius:2px;position:relative;overflow:hidden;transition:all .5s var(--ease)}
+.btn-p::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--accent),transparent);transform:scaleX(0);transition:transform .5s var(--ease)}
+.btn-p:hover{box-shadow:0 0 50px rgba(79,158,255,.28),inset 0 0 20px rgba(79,158,255,.05);border-color:rgba(79,158,255,.7)}
+.btn-p:hover::after{transform:scaleX(1)}
+.btn-g{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--txt2);text-decoration:none;display:flex;align-items:center;gap:10px;transition:color .3s,gap .3s}
+.btn-g:hover{color:var(--txt);gap:16px}
+
+/* WAVEFORM DECO */
+.wv-deco{position:absolute;bottom:72px;left:52px;display:flex;align-items:center;gap:3px;height:38px;opacity:0;animation:fi .8s ease 1.4s forwards}
+.wvb{width:2px;border-radius:2px;background:linear-gradient(to top,rgba(79,158,255,.15),rgba(79,158,255,.6));animation:wa 1.2s ease-in-out infinite}
+.wv-lbl{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.22em;color:var(--txt3);text-transform:uppercase;margin-left:8px}
+@keyframes wa{0%,100%{transform:scaleY(.35);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+/* HERO STATS */
+.h-stats{position:absolute;right:7%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;opacity:0;animation:sl .9s var(--ease) 1s forwards}
+.stat{background:rgba(255,255,255,.028);border:1px solid rgba(79,158,255,.09);backdrop-filter:blur(24px);border-radius:3px;padding:18px 26px;min-width:148px;text-align:center;position:relative;overflow:hidden;transition:background .4s,border-color .4s,box-shadow .4s}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--accent),transparent)}
+.stat::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(79,158,255,.08),transparent 70%);opacity:0;transition:opacity .4s}
+.stat:hover{background:rgba(79,158,255,.055);border-color:rgba(79,158,255,.24);box-shadow:0 0 40px rgba(79,158,255,.1)}
+.stat:hover::after{opacity:1}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;color:var(--txt);line-height:1;position:relative;z-index:1}
+.stat-l{font-size:.57rem;letter-spacing:.24em;text-transform:uppercase;color:var(--txt3);margin-top:5px;position:relative;z-index:1}
+
+/* SCROLL INDICATOR */
+.h-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fi .8s ease 1.6s forwards}
+.sc-ln{width:1px;height:54px;background:linear-gradient(to bottom,var(--accent),transparent);animation:sp 2.2s ease-in-out infinite}
+.sc-t{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--txt3);text-transform:uppercase;writing-mode:vertical-rl}
+@keyframes sp{0%,100%{opacity:.3;transform:scaleY(.8)}50%{opacity:1;transform:scaleY(1)}}
+
+/* LAYOUT */
+.container{max-width:1200px;margin:0 auto;padding:0 44px;position:relative;z-index:2}
+section{position:relative;z-index:2}
+.divider{width:100%;height:1px;background:linear-gradient(to right,transparent,rgba(79,158,255,.11),transparent);position:relative;z-index:2}
+
+/* SECTION HEADERS */
+.s-tag{font-family:'DM Mono',monospace;font-size:.61rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;display:flex;align-items:center;gap:14px}
+.s-tag::before{content:'';width:28px;height:1px;background:var(--accent);flex-shrink:0}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4.8rem);font-weight:300;line-height:1.02;color:var(--txt)}
+.s-title em{font-style:italic;color:var(--accent);filter:drop-shadow(0 0 22px rgba(79,158,255,.4))}
+
+/* PORTFOLIO */
+.portfolio{padding:140px 0}
+.port-head{margin-bottom:76px}
+
+/* Filter tabs */
+.port-filters{display:flex;gap:8px;margin-top:36px;flex-wrap:wrap}
+.pf-btn{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:8px 18px;background:transparent;border:1px solid rgba(255,255,255,.08);color:var(--txt3);border-radius:2px;cursor:pointer;transition:all .3s var(--ease)}
+.pf-btn:hover,.pf-btn.active{color:var(--accent);border-color:rgba(79,158,255,.35);background:rgba(79,158,255,.06);box-shadow:0 0 20px rgba(79,158,255,.1)}
+
+.port-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:0}
+.p-item{grid-column:span 6;border-radius:5px;overflow:hidden;background:var(--glass);border:1px solid rgba(255,255,255,.06);position:relative;cursor:pointer;transition:transform .55s var(--ease),box-shadow .55s var(--ease),border-color .55s var(--ease)}
+.p-item:hover{transform:translateY(-8px) scale(1.008);box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 80px rgba(79,158,255,.06);border-color:rgba(79,158,255,.2)}
+.p-item.wide{grid-column:span 8}
+.p-item.tall{grid-column:span 4}
+.p-item.sm{grid-column:span 4}
+
+.p-thumb{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative}
+.p-item.wide .p-thumb{aspect-ratio:21/9}
+.p-item.tall .p-thumb{aspect-ratio:4/5}
+.p-item.sm .p-thumb{aspect-ratio:4/3}
+.p-vis{width:100%;height:100%;position:relative;overflow:hidden;transition:transform .7s var(--ease)}
+.p-item:hover .p-vis{transform:scale(1.06)}
+
+/* Project visual themes */
+.pv-trophie{background:linear-gradient(145deg,#0a0005,#150010)}
+.pv-trophie::before{content:'';position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(180,20,80,.3),transparent 70%);top:50%;left:40%;transform:translate(-50%,-50%);filter:blur(24px)}
+.pv-trophie::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 4px,rgba(180,20,80,.025) 4px,rgba(180,20,80,.025) 5px)}
+
+.pv-reto{background:linear-gradient(145deg,#070010,#100020)}
+.pv-reto::before{content:'';position:absolute;width:300px;height:200px;border-radius:50%;background:radial-gradient(ellipse,rgba(140,60,255,.28),transparent 70%);top:50%;left:45%;transform:translate(-50%,-50%);filter:blur(20px)}
+.pv-reto::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 2px,rgba(140,60,255,.02) 2px,rgba(140,60,255,.02) 3px)}
+
+.pv-aura{background:linear-gradient(145deg,#05080f,#0a1020)}
+.pv-aura::before{content:'';position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,60,100,.22),rgba(79,158,255,.2),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);filter:blur(22px)}
+
+.pv-study{background:linear-gradient(145deg,#06060f,#0c0820)}
+.pv-study::before{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(120,80,240,.28),transparent 70%);top:50%;left:45%;transform:translate(-50%,-50%);filter:blur(20px)}
+
+.pv-lucio{background:linear-gradient(145deg,#080605,#160e06)}
+.pv-lucio::before{content:'';position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(201,169,110,.25),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);filter:blur(26px)}
+
+.pv-bonjon{background:linear-gradient(145deg,#060a10,#091525)}
+.pv-bonjon::before{content:'';position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(79,158,255,.22),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);filter:blur(22px)}
+.pv-bonjon::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(79,158,255,.018) 40px,rgba(79,158,255,.018) 41px)}
+
+/* Overlay on hover */
+.p-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,7,15,.92) 0%,rgba(5,7,15,.4) 50%,transparent 100%);opacity:0;transition:opacity .45s var(--ease);display:flex;flex-direction:column;justify-content:flex-end;padding:28px 28px 24px;z-index:2}
+.p-item:hover .p-overlay{opacity:1}
+.p-ov-tag{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.p-ov-name{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--txt);margin-bottom:6px}
+.p-ov-desc{font-size:.72rem;color:var(--txt2);line-height:1.7;max-width:340px}
+.p-ov-link{display:inline-flex;align-items:center;gap:8px;font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);text-decoration:none;margin-top:14px;transition:gap .3s}
+.p-ov-link:hover{gap:14px}
+
+/* Always visible card footer */
+.p-foot{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.05)}
+.p-name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;color:var(--txt)}
+.p-type{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3)}
+.p-year{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.15em;color:var(--txt3)}
+
+/* ABOUT */
+.about{padding:140px 0}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start}
+.about-left{}
+.about-img-wrap{position:relative;margin-top:48px}
+.about-img-box{width:100%;aspect-ratio:3/4;background:rgba(255,255,255,.025);border:1px solid rgba(79,158,255,.08);border-radius:4px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.about-img-box::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(79,158,255,.15),transparent 70%);top:30%;left:50%;transform:translate(-50%,-50%);filter:blur(30px)}
+.about-initials{font-family:'Cormorant Garamond',serif;font-size:8rem;font-weight:300;color:rgba(79,158,255,.12);letter-spacing:.1em;position:relative;z-index:1;line-height:1}
+.about-img-deco{position:absolute;bottom:-18px;right:-18px;width:80px;height:80px;border:1px solid rgba(79,158,255,.2);border-radius:3px;background:rgba(79,158,255,.04)}
+.about-img-deco2{position:absolute;top:-18px;left:-18px;width:50px;height:50px;border:1px solid rgba(201,169,110,.18);border-radius:2px;background:rgba(201,169,110,.03)}
+.about-badge{position:absolute;bottom:24px;right:24px;background:rgba(5,7,15,.85);border:1px solid rgba(79,158,255,.18);backdrop-filter:blur(16px);padding:12px 18px;border-radius:3px;text-align:center}
+.ab-num{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--txt);line-height:1}
+.ab-lbl{font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);margin-top:3px}
+
+.about-right{}
+.about-bio{font-size:.85rem;line-height:2;color:var(--txt2);margin-top:40px}
+.about-bio p{margin-bottom:24px}
+.about-bio strong{color:var(--txt);font-weight:600}
+.about-bio em{color:var(--accent);font-style:normal}
+
+.about-skills{margin-top:48px}
+.skills-label{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--txt3);margin-bottom:20px}
+.skills-list{display:flex;flex-wrap:wrap;gap:10px}
+.skill-tag{font-size:.68rem;letter-spacing:.1em;padding:7px 16px;background:rgba(79,158,255,.06);border:1px solid rgba(79,158,255,.15);color:var(--txt2);border-radius:2px;transition:all .3s}
+.skill-tag:hover{background:rgba(79,158,255,.12);color:var(--txt);border-color:rgba(79,158,255,.3);box-shadow:0 0 20px rgba(79,158,255,.1)}
+
+.about-facts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.fact{padding:16px 20px;background:var(--glass);border:1px solid rgba(255,255,255,.06);border-radius:3px;position:relative;overflow:hidden;transition:border-color .3s,background .3s}
+.fact:hover{background:rgba(79,158,255,.04);border-color:rgba(79,158,255,.15)}
+.fact::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(79,158,255,.3),transparent);opacity:0;transition:opacity .3s}
+.fact:hover::before{opacity:1}
+.fact-val{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;color:var(--txt);line-height:1}
+.fact-lbl{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);margin-top:5px}
+
+/* CONTACT */
+.contact{padding:140px 0 100px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start}
+.contact-left{}
+.contact-info{margin-top:48px;display:flex;flex-direction:column;gap:24px}
+.ci-item{display:flex;flex-direction:column;gap:5px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ci-lbl{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;color:var(--txt3)}
+.ci-val{font-size:.88rem;color:var(--txt2);transition:color .3s}
+.ci-val a{color:var(--txt2);text-decoration:none;transition:color .3s,text-shadow .3s}
+.ci-val a:hover{color:var(--accent);text-shadow:0 0 20px rgba(79,158,255,.4)}
+.ci-avail{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-top:32px}
+.avail-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:adot 2s ease-in-out infinite;box-shadow:0 0 10px rgba(79,158,255,.7)}
+@keyframes adot{0%,100%{opacity:.5;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+
+/* FORM */
+.contact-right{}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--txt);margin-top:40px;margin-bottom:36px}
+.form{display:flex;flex-direction:column;gap:18px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--txt3)}
+.field input,.field textarea,.field select{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:2px;padding:14px 18px;color:var(--txt);font-family:'Syne',sans-serif;font-size:.82rem;outline:none;transition:border-color .35s,box-shadow .35s,background .35s;-webkit-appearance:none;resize:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(79,158,255,.4);box-shadow:0 0 30px rgba(79,158,255,.08);background:rgba(79,158,255,.04)}
+.field textarea{height:130px}
+.field select{cursor:pointer}
+.field select option{background:#0c1020;color:var(--txt)}
+.field input::placeholder,.field textarea::placeholder{color:var(--txt3)}
+
+.submit-btn{padding:16px 40px;background:linear-gradient(135deg,rgba(79,158,255,.15),rgba(79,158,255,.06));border:1px solid rgba(79,158,255,.4);color:var(--accent);font-family:'Syne',sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;border-radius:2px;cursor:pointer;position:relative;overflow:hidden;transition:all .5s var(--ease);align-self:flex-start}
+.submit-btn::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--accent),transparent);transform:scaleX(0);transition:transform .5s var(--ease)}
+.submit-btn:hover{box-shadow:0 0 50px rgba(79,158,255,.28);border-color:rgba(79,158,255,.7)}
+.submit-btn:hover::after{transform:scaleX(1)}
+.form-note{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.15em;color:var(--txt3);margin-top:4px}
+
+/* FOOTER CTA */
+.fcta{padding:140px 0 90px;text-align:center;position:relative;z-index:2}
+.fcta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:500px;background:radial-gradient(ellipse,rgba(79,158,255,.055),transparent 65%);pointer-events:none}
+.fcta-tag{font-family:'DM Mono',monospace;font-size:.61rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:26px}
+.fcta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,8vw,8rem);font-weight:300;line-height:.95;margin-bottom:52px;color:var(--txt)}
+.fcta-title em{font-style:italic;background:linear-gradient(130deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 50px rgba(79,158,255,.5));animation:gp 4s ease-in-out infinite}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(79,158,255,.07);padding:34px 52px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;background:rgba(5,7,15,.7);backdrop-filter:blur(24px)}
+.f-logo{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;letter-spacing:.16em;color:var(--txt)}
+.f-logo span{color:var(--accent)}
+.f-nav{display:flex;gap:30px;list-style:none}
+.f-nav a{font-size:.61rem;letter-spacing:.2em;text-transform:uppercase;color:var(--txt3);text-decoration:none;transition:color .3s}
+.f-nav a:hover{color:var(--txt2)}
+.f-copy{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--txt3);text-transform:uppercase}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.reveal.fl{transform:translateX(-34px)}
+.reveal.fr{transform:translateX(34px)}
+.reveal.vis{opacity:1;transform:translate(0)}
+.d1{transition-delay:.08s}.d2{transition-delay:.17s}.d3{transition-delay:.27s}.d4{transition-delay:.38s}.d5{transition-delay:.5s}
+
+/* KEYFRAMES */
+@keyframes su{to{opacity:1;transform:translateY(0)}}
+@keyframes sl{to{opacity:1;transform:translateX(0) translateY(-50%)}}
+@keyframes fi{to{opacity:1}}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.h-stats{display:none}.about-grid,.contact-grid{grid-template-columns:1fr;gap:60px}.p-item.wide{grid-column:span 12}.p-item.tall{grid-column:span 6}.p-item.sm{grid-column:span 6}}
+@media(max-width:768px){nav{padding:0 24px}.n-links,.n-cta{display:none}.hero-in{padding:0 24px}.wv-deco{left:24px}.port-grid{grid-template-columns:1fr}.p-item,.p-item.wide,.p-item.tall,.p-item.sm{grid-column:span 1}.about-facts{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}footer{flex-direction:column;gap:18px;padding:28px 24px;text-align:center}.f-nav{flex-wrap:wrap;justify-content:center}.container{padding:0 22px}.portfolio,.about,.contact{padding:90px 0}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- SVG ANIMATED BACKGROUND -->
+<svg id="svg-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="g1" cx="28%" cy="22%" r="52%">
+      <stop offset="0%" stop-color="#0f2060" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#05070f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="78%" cy="72%" r="48%">
+      <stop offset="0%" stop-color="#0a1840" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#05070f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="62%" cy="28%" r="38%">
+      <stop offset="0%" stop-color="#0d1f50" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#05070f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1440" height="900" fill="#05070f"/>
+  <rect width="1440" height="900" fill="url(#g1)"><animate attributeName="opacity" values=".7;1;.7" dur="18s" repeatCount="indefinite"/></rect>
+  <rect width="1440" height="900" fill="url(#g2)"><animate attributeName="opacity" values="1;.5;1" dur="23s" repeatCount="indefinite"/></rect>
+  <rect width="1440" height="900" fill="url(#g3)"><animate attributeName="opacity" values=".5;1;.5" dur="15s" repeatCount="indefinite"/></rect>
+  <!-- Rotating rings centered -->
+  <g transform="translate(720,450)">
+    <circle class="geo-ring" cx="0" cy="0" r="520"/>
+    <circle class="geo-ring r2" cx="0" cy="0" r="370"/>
+    <circle class="geo-ring r3" cx="0" cy="0" r="650"/>
+    <polygon points="0,-520 451,-253 451,253 0,520 -451,253 -451,-253" fill="none" stroke="rgba(79,158,255,.03)" stroke-width=".4" style="animation:rotateRing 75s linear infinite reverse;transform-origin:0 0"/>
+    <polygon points="0,-370 320,-185 320,185 0,370 -320,185 -320,-185" fill="none" stroke="rgba(79,158,255,.04)" stroke-width=".3" style="animation:rotateRing 55s linear infinite;transform-origin:0 0"/>
+    <line class="geo-line p1" x1="-720" y1="0" x2="720" y2="0"/>
+    <line class="geo-line p2" x1="0" y1="-500" x2="0" y2="500"/>
+    <line class="geo-line p1" x1="-520" y1="-520" x2="520" y2="520"/>
+    <line class="geo-line p2" x1="520" y1="-520" x2="-520" y2="520"/>
+    <g class="orb" style="transform-origin:0 0"><circle class="ob-dot" cx="520" cy="0" r="2.5"/><circle class="ob-dot" cx="-520" cy="0" r="1.5"/><circle class="ob-dot" cx="0" cy="520" r="2"/></g>
+    <g class="orb o2" style="transform-origin:0 0"><circle class="ob-dot" cx="370" cy="0" r="2"/><circle class="ob-dot" cx="0" cy="-370" r="3"/><circle class="ob-dot" cx="-260" cy="260" r="1.5"/></g>
+  </g>
+  <!-- Hexagons -->
+  <polygon class="geo-hex" points="200,120 230,104 260,120 260,152 230,168 200,152" style="transform-origin:230px 136px"/>
+  <polygon class="geo-hex h2" points="1180,200 1210,184 1240,200 1240,232 1210,248 1180,232" style="transform-origin:1210px 216px"/>
+  <polygon class="geo-hex h3" points="100,700 130,684 160,700 160,732 130,748 100,732" style="transform-origin:130px 716px"/>
+  <polygon class="geo-hex" points="1300,600 1330,584 1360,600 1360,632 1330,648 1300,632" style="transform-origin:1330px 616px"/>
+  <polygon class="geo-hex h2" points="680,820 710,804 740,820 740,852 710,868 680,852" style="transform-origin:710px 836px"/>
+  <!-- Waveforms -->
+  <polyline class="wv-svg" points="0,200 40,200 55,178 72,224 87,158 104,244 119,183 136,217 151,197 168,212 188,200 230,200 248,174 265,227 282,154 299,247 316,179 333,221 355,200 420,200"/>
+  <polyline class="wv-svg g" points="1020,700 1058,700 1073,678 1090,722 1105,656 1122,744 1137,681 1154,717 1169,697 1186,712 1206,700 1248,700 1266,674 1283,727 1300,652 1317,747 1334,679 1351,721 1373,700 1440,700"/>
+  <!-- Dots -->
+  <circle class="geo-dot" cx="180" cy="300" r="2"/><circle class="geo-dot d2" cx="1264" cy="148" r="2.5"/><circle class="geo-dot d3" cx="78" cy="598" r="1.8"/><circle class="geo-dot" cx="1382" cy="502" r="2.2"/><circle class="geo-dot d2" cx="352" cy="782" r="1.6"/><circle class="geo-dot d3" cx="1102" cy="822" r="2"/>
+</svg>
+
+<div class="scan"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="n-logo">Vantage <span>Nexus</span></a>
+  <ul class="n-links">
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="n-cta">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-in">
+    <p class="h-tag">El Paso · Ciudad Juárez — Est. 2024</p>
+    <h1 class="h1">
+      <span class="h1-p">Digital</span>
+      <span class="h1-g">Solutions</span>
+    </h1>
+    <p class="h-sub">Premium websites and music production for brands that refuse to be ordinary. Based on the border, built for anywhere.</p>
+    <div class="h-btns">
+      <a href="#portfolio" class="btn-p">See My Work</a>
+      <a href="#contact" class="btn-g">Get in Touch <span>→</span></a>
+    </div>
+  </div>
+  <div class="wv-deco">
+    <div class="wvb" style="height:30%"></div><div class="wvb" style="height:65%"></div>
+    <div class="wvb" style="height:100%"></div><div class="wvb" style="height:78%"></div>
+    <div class="wvb" style="height:48%"></div><div class="wvb" style="height:90%"></div>
+    <div class="wvb" style="height:60%"></div><div class="wvb" style="height:82%"></div>
+    <div class="wvb" style="height:42%"></div><div class="wvb" style="height:68%"></div>
+    <div class="wvb" style="height:95%"></div><div class="wvb" style="height:52%"></div>
+    <span class="wv-lbl">Live Signal</span>
+  </div>
+  <div class="h-stats">
+    <div class="stat"><div class="stat-n">10+</div><div class="stat-l">Clients</div></div>
+    <div class="stat"><div class="stat-n">20+</div><div class="stat-l">Projects</div></div>
+    <div class="stat"><div class="stat-n">2</div><div class="stat-l">Disciplines</div></div>
+  </div>
+  <div class="h-scroll"><div class="sc-ln"></div><span class="sc-t">Scroll</span></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PORTFOLIO -->
+<section class="portfolio" id="portfolio">
+  <div class="container">
+    <div class="port-head reveal">
+      <div class="s-tag">Selected Work</div>
+      <h2 class="s-title">My <em>Projects</em></h2>
+      <div class="port-filters">
+        <button class="pf-btn active" onclick="filterProjects('all',this)">All</button>
+        <button class="pf-btn" onclick="filterProjects('web',this)">Web Design</button>
+        <button class="pf-btn" onclick="filterProjects('app',this)">Apps</button>
+        <button class="pf-btn" onclick="filterProjects('brand',this)">Branding</button>
+      </div>
+    </div>
+
+    <div class="port-grid" id="portGrid">
+
+      <!-- TrophieGaming — real -->
+      <div class="p-item wide reveal d1" data-cat="web">
+        <div class="p-thumb">
+          <div class="p-vis pv-trophie"></div>
+          <div class="p-overlay">
+            <div class="p-ov-tag">Web Design · 2024</div>
+            <div class="p-ov-name">TrophieGaming</div>
+            <div class="p-ov-desc">PS2-era aesthetic site for a local El Paso gaming store. Built with real Google Maps data, reviews, and full contact integration.</div>
+            <a href="#" class="p-ov-link">View Project →</a>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div><div class="p-name">TrophieGaming</div><div class="p-type">Web Design</div></div>
+          <div class="p-year">2024</div>
+        </div>
+      </div>
+
+      <!-- RETO — real -->
+      <div class="p-item sm reveal d2" data-cat="web brand">
+        <div class="p-thumb">
+          <div class="p-vis pv-reto"></div>
+          <div class="p-overlay">
+            <div class="p-ov-tag">Web Design · Branding · 2024</div>
+            <div class="p-ov-name">RETO</div>
+            <div class="p-ov-desc">Synthwave aesthetic brand site for retoksa.com. Full design-to-deployment build.</div>
+            <a href="https://retoksa.com" target="_blank" class="p-ov-link">Visit Live Site →</a>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div><div class="p-name">RETO</div><div class="p-type">Web · Branding</div></div>
+          <div class="p-year">2024</div>
+        </div>
+      </div>
+
+      <!-- AURA — real -->
+      <div class="p-item sm reveal d2" data-cat="app">
+        <div class="p-thumb">
+          <div class="p-vis pv-aura"></div>
+          <div class="p-overlay">
+            <div class="p-ov-tag">AI App · 2024</div>
+            <div class="p-ov-name">AURA</div>
+            <div class="p-ov-desc">AI social assistant app. 7-tab UI with vibe selector, conversation analyzer, and confidence meter. Powered by Groq.</div>
+            <a href="#" class="p-ov-link">View Project →</a>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div><div class="p-name">AURA</div><div class="p-type">AI App</div></div>
+          <div class="p-year">2024</div>
+        </div>
+      </div>
+
+      <!-- Study AI — real -->
+      <div class="p-item tall reveal d1" data-cat="app">
+        <div class="p-thumb">
+          <div class="p-vis pv-study"></div>
+          <div class="p-overlay">
+            <div class="p-ov-tag">AI App · 2024</div>
+            <div class="p-ov-name">Study AI</div>
+            <div class="p-ov-desc">STAAR-prep AI study platform with 4 study modes, XP tracking, and a photo-to-problem pipeline. Built on OpenRouter.</div>
+            <a href="#" class="p-ov-link">View Project →</a>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div><div class="p-name">Study AI</div><div class="p-type">AI Platform</div></div>
+          <div class="p-year">2024</div>
+        </div>
+      </div>
+
+      <!-- LUCÏO — real -->
+      <div class="p-item sm reveal d2" data-cat="web brand">
+        <div class="p-thumb">
+          <div class="p-vis pv-lucio"></div>
+          <div class="p-overlay">
+            <div class="p-ov-tag">Personal Brand · 2024</div>
+            <div class="p-ov-name">LUCÏO</div>
+            <div class="p-ov-desc">Luxury personal portfolio with gold accent aesthetic. A clean, editorial brand identity built around a single name.</div>
+            <a href="#" class="p-ov-link">View Project →</a>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div><div class="p-name">LUCÏO</div><div class="p-type">Personal Brand</div></div>
+          <div class="p-year">2024</div>
+        </div>
+      </div>
+
+      <!-- BonJon Studio — real -->
+      <div class="p-item sm reveal d3" data-cat="web brand">
+        <div class="p-thumb">
+          <div class="p-vis pv-bonjon"></div>
+          <div class="p-overlay">
+            <div class="p-ov-tag">Studio Brand · 2024</div>
+            <div class="p-ov-name">BonJon Studio</div>
+            <div class="p-ov-desc">The studio brand behind all of this — portfolio, invoice generator, and business card generator. My own design business.</div>
+            <a href="#" class="p-ov-link">View Project →</a>
+          </div>
+        </div>
+        <div class="p-foot">
+          <div><div class="p-name">BonJon Studio</div><div class="p-type">Studio Brand</div></div>
+          <div class="p-year">2024</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-left reveal fl">
+        <div class="s-tag">Who I Am</div>
+        <h2 class="s-title">About <em>Me</em></h2>
+        <div class="about-img-wrap">
+          <div class="about-img-deco2"></div>
+          <div class="about-img-box">
+            <div class="about-initials">LM</div>
+          </div>
+          <div class="about-img-deco"></div>
+          <div class="about-badge">
+            <div class="ab-num">El Paso</div>
+            <div class="ab-lbl">TX / Juárez</div>
+          </div>
+        </div>
+      </div>
+      <div class="about-right reveal fr d2">
+        <div style="margin-top:40px">
+          <div class="s-tag">The Story</div>
+        </div>
+        <div class="about-bio">
+          <p>I'm <strong>Lucio</strong>, a high schooler from the El Paso / Ciudad Juárez border building <em>real digital products</em> for real businesses — while still in school.</p>
+          <p>I started Vantage Nexus Studio as a way to turn what I was already doing into something serious. I design and build websites from scratch, handle everything from the first pitch to deployment on Netlify, and actually go out and cold-call local businesses to find clients.</p>
+          <p>I also produce music in FL Studio — trap, cloud rap, and electronic. The same attention I put into a website layout, I put into a mix. Both are about <em>making something feel expensive</em> when people interact with it.</p>
+          <p>I work from both sides of the border, which gives me a unique perspective on the kind of businesses that need a digital presence and don't know where to start. That's where I come in.</p>
+        </div>
+        <div class="about-skills">
+          <div class="skills-label">What I Use</div>
+          <div class="skills-list">
+            <span class="skill-tag">HTML / CSS / JS</span>
+            <span class="skill-tag">Netlify</span>
+            <span class="skill-tag">Figma</span>
+            <span class="skill-tag">FL Studio</span>
+            <span class="skill-tag">Groq API</span>
+            <span class="skill-tag">OpenRouter</span>
+            <span class="skill-tag">UI/UX Design</span>
+            <span class="skill-tag">Brand Identity</span>
+          </div>
+        </div>
+        <div class="about-facts">
+          <div class="fact"><div class="fact-val">20+</div><div class="fact-lbl">Projects Built</div></div>
+          <div class="fact"><div class="fact-val">2</div><div class="fact-lbl">Cities Active</div></div>
+          <div class="fact"><div class="fact-val">$150+</div><div class="fact-lbl">Starting Price</div></div>
+          <div class="fact"><div class="fact-val">100%</div><div class="fact-lbl">Self-Taught</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-left reveal fl">
+        <div class="s-tag">Get in Touch</div>
+        <h2 class="s-title">Let's <em>Work</em><br>Together</h2>
+        <div class="contact-info">
+          <div class="ci-item">
+            <span class="ci-lbl">Email</span>
+            <span class="ci-val"><a href="mailto:lmonta868@gmail.com">lmonta868@gmail.com</a></span>
+          </div>
+          <div class="ci-item">
+            <span class="ci-lbl">Phone / WhatsApp</span>
+            <span class="ci-val"><a href="tel:+526563082082">+52 656 308 2082</a></span>
+          </div>
+          <div class="ci-item">
+            <span class="ci-lbl">Location</span>
+            <span class="ci-val">El Paso, TX · Ciudad Juárez, MX</span>
+          </div>
+          <div class="ci-item">
+            <span class="ci-lbl">Services</span>
+            <span class="ci-val">Web Design · Music Production · Branding</span>
+          </div>
+        </div>
+        <div class="ci-avail"><span class="avail-dot"></span> Available for new projects</div>
+      </div>
+      <div class="contact-right reveal fr d2">
+        <div class="form-title">Send a Message</div>
+        <div class="form">
+          <div class="form-row">
+            <div class="field">
+              <label>Your Name</label>
+              <input type="text" placeholder="Full name">
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" placeholder="your@email.com">
+            </div>
+          </div>
+          <div class="field">
+            <label>Service Needed</label>
+            <select>
+              <option value="" disabled selected>Select a service</option>
+              <option>Web Design / Development</option>
+              <option>Music Production</option>
+              <option>Brand Identity</option>
+              <option>AI App / Tool</option>
+              <option>Something Else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Budget Range</label>
+            <select>
+              <option value="" disabled selected>Approx. budget</option>
+              <option>Under $150</option>
+              <option>$150 – $300</option>
+              <option>$300 – $600</option>
+              <option>$600+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tell Me About Your Project</label>
+            <textarea placeholder="What do you need? The more detail, the better."></textarea>
+          </div>
+          <button class="submit-btn" onclick="handleSubmit(this)">Send Message →</button>
+          <div class="form-note">I'll respond within 24 hours.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">Vantage <span>Nexus</span> Studio</div>
+  <ul class="f-nav">
+    <li><a href="#portfolio">Work</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="f-copy">&copy; 2024 Lucio · Vantage Nexus</div>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,input,textarea,select').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cl'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cl'));
+});
+
+// NAV SCROLL
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('sc',window.scrollY>60),{passive:true});
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target)}});
+},{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// RANDOMIZE WAVEFORM BARS
+document.querySelectorAll('.wvb').forEach(b=>{
+  b.style.animationDelay=(Math.random()*1.2)+'s';
+  b.style.animationDuration=(.7+Math.random()*.9)+'s';
+});
+
+// PORTFOLIO FILTER
+function filterProjects(cat, btn) {
+  document.querySelectorAll('.pf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.p-item').forEach(item=>{
+    const c=item.dataset.cat||'';
+    const show=cat==='all'||c.includes(cat);
+    item.style.transition='opacity .4s ease, transform .4s ease';
+    item.style.opacity=show?'1':'0.15';
+    item.style.transform=show?'':'scale(.97)';
+    item.style.pointerEvents=show?'':'none';
+  });
+}
+
+// FORM SUBMIT (demo)
+function handleSubmit(btn) {
+  const orig=btn.textContent;
+  btn.textContent='Sending...';
+  btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='Sent ✓';
+    btn.style.borderColor='rgba(79,255,140,.5)';
+    btn.style.color='rgba(79,255,140,.9)';
+    setTimeout(()=>{btn.textContent=orig;btn.disabled=false;btn.style.borderColor='';btn.style.color=''},3000);
+  },1400);
+}
+</script>
+</body>
+</html>
